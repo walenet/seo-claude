@@ -233,3 +233,5 @@ Title SEO corretti, approvati dal titolare, verificati sul sito dal vivo:
 - Creati 9 redirect con add_redirect (Tatanet): salvati con source_key vuoto, non funzionavano sulle pagine e reindirizzavano la home con parametri (/?qualcosa) verso /controllo-caldaia-e-bollino-roma/. Eliminati tutti dopo ~10 minuti; home verificata 200 con e senza parametri. Bug del connettore da segnalare: redirect da creare a mano nel pannello Tatanet.
 - Pubblicati title/description per Contatti (ContactPage) e Offerte. "Dove siamo" non applicato (no_restore_point).
 - Bozza 53524: articolo "Quando si accende il riscaldamento" aggiornato alla stagione 2026-2027 (zone A/B corrette, DPR 74/2013, paragrafo Roma con ordinanza, link sistemati, Wikidata rimosso, nuovo title/description). In attesa di conferma.
+- Pubblicato l'articolo "Quando si accende il riscaldamento 2026-2027" (ID 33792) con il template "leak-guide" della pagina Videoconsulenza; verificato live (title, description, 0 Wikidata).
+- Cestinate 15 bozze di lavoro (copie applicate e copie "(bozza AI)"). Lasciate le bozze di pagine nuove: Assistenza caldaie Massimina (53508, 53510), Ottavia (53461), Aurelio (53275).
