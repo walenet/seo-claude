@@ -235,3 +235,5 @@ Title SEO corretti, approvati dal titolare, verificati sul sito dal vivo:
 - Bozza 53524: articolo "Quando si accende il riscaldamento" aggiornato alla stagione 2026-2027 (zone A/B corrette, DPR 74/2013, paragrafo Roma con ordinanza, link sistemati, Wikidata rimosso, nuovo title/description). In attesa di conferma.
 - Pubblicato l'articolo "Quando si accende il riscaldamento 2026-2027" (ID 33792) con il template "leak-guide" della pagina Videoconsulenza; verificato live (title, description, 0 Wikidata).
 - Cestinate 15 bozze di lavoro (copie applicate e copie "(bozza AI)"). Lasciate le bozze di pagine nuove: Assistenza caldaie Massimina (53508, 53510), Ottavia (53461), Aurelio (53275).
+
+- 12 dicembre 2026: cestinate tutte le 35 bozze rimaste (34 "(bozza AI)" del 10-11 dic + Massimina 53508, Ottavia 53461, Aurelio 53275). Nessuna bozza pagina/articolo rimasta. Hosting Tatanet Business (128 MB RAM + 1 GB, 1 vCPU): TTFB 0,42-0,55 s con LiteSpeed cache hit, adeguato.
