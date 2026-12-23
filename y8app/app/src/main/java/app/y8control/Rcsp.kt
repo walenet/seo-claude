@@ -88,6 +88,7 @@ object Rcsp {
 
     /** Chiede alle cuffie le funzioni "avanzate" */
     fun query() {
+        if (Headset.otaMode) return
         Headset.sendRcsp(packet(OP_GET_SYS_INFO, byteArrayOf(FUNC_PUBLIC.toByte()) +
             mask(ATTR_VOLUME, ATTR_CUR_NOISE, ATTR_ALL_NOISE, ATTR_HEARING, ATTR_ADAPTIVE_ANC,
                 ATTR_SCENE_DENOISE, ATTR_WIND, ATTR_VOCAL)))
@@ -118,6 +119,7 @@ object Rcsp {
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
 
     fun startAuth() {
+        if (Headset.otaMode) return
         authOk = false
         advCount = 0
         if (!JlAuth.selfTest()) { setAuth("cifrario errato (self-test fallito)"); return }

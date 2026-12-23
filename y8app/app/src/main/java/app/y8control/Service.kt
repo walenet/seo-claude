@@ -166,6 +166,7 @@ class HeadsetService : Service() {
         while (scope.isActive) {
             delay(15_000)
             Headset.poll()
+            if (Headset.otaMode) continue
             val s = Headset.state.value
             val connected = s.conn == Conn.CONNECTED
             if (connected && !wasConnected) lastActive = System.currentTimeMillis()

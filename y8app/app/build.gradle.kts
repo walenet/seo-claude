@@ -45,5 +45,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.ui:ui")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    // libreria ufficiale JieLi per l'aggiornamento firmware (Apache 2.0, github.com/Jieli-Tech/Android-JL_OTA)
+    implementation(files("libs/jl_bt_ota_V1.11.0_11015-release.aar"))
     testImplementation("junit:junit:4.13.2")
 }

@@ -257,6 +257,7 @@ fun Screen() {
             }
         }
 
+        item { FirmwareSection() }
         item { TestSection() }
         item { TinnitusSection() }
 
