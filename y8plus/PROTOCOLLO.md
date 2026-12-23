@@ -160,3 +160,26 @@ Connettiti a "Y8+", apri il servizio `FAA0`, attiva le notifiche su `FAA2` e scr
   si possono fermare con il comando `C3 00`.
 - Durante il canale chiamata (HFP) le cuffie inviano `09 … FF 02 0F 01` (stato telefonata = 1)
   e spengono l'ANC.
+
+## Appendice: firmware ufficiale (analisi in sola lettura)
+
+File proposto dal server 1Mii per "Y8+": versione **2.7.5** (27/08/2025),
+`c21b952916c140b2a6813472cbf1905b.ufw`, 1 543 840 byte, MD5 `2677d23b1fa4c8bd6adf21fbcdf833a9`.
+Attenzione: esistono tre varianti "Y8+", e l'app ufficiale non propone questo aggiornamento al
+dispositivo dell'autore (fw 1.7.13), quindi potrebbe essere per un'altra variante.
+
+- Chip **JieLi AC701N** (famiglia BR28), chipkey `0x077A`.
+- UFW standard (senza contenitore Qix), 10 voci: `uboot.version`, `isd_config.ini`, `ota.bin`,
+  **`flash.bin` + `flash2.bin`** (aggiornamento a doppio banco), `blimit.bin`, …
+- In `flash.bin` (app area): `app.bin` (codice, ~527 KB), `tone` (messaggi vocali),
+  `cfg_tool.bin` (1035 byte), `eq_cfg_hw.bin`, `p11_code.bin`, aree `ANCIF`/`BTIF`/`VM`.
+- `cfg_tool.bin`: voci `[crc16][len<<4 | tipo][dati]` in ordine fisso. Riconosciute:
+  nomi BT (primo "Y8+"), MAC BT (casuale), potenza RF 10, nome BLE `jl_earphone_ble`, MAC BLE,
+  potenza RF BLE 10, **voce #6 = 3** (con ogni probabilità `CFG_AUTO_OFF_TIME_ID`, minuti),
+  soglie batteria 3,40 V / 3,30 V (`CFG_LOWPOWER_V_ID`), versione configurazione `earphone-1.2.0`.
+- Nell'SDK JieLi per JL701N (es. Buddie-AI/Buddie, `apps/earphone/earphone.c`) il timer
+  `auto_off_time` parte **solo quando nessun dispositivo è connesso** (`sys_auto_shut_down_enable`
+  su disconnessione). Il firmware quindi non prevede lo spegnimento per inattività con il telefono
+  connesso: per quello serve l'app (comando `OD`), o una modifica del codice in `app.bin`.
+
+Strumenti usati: ElectronicCats/jieli-ble-badge-research (MIT), `tools/ufw-repack` + `jltech`.
