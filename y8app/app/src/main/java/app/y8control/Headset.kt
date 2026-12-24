@@ -283,7 +283,14 @@ object Headset {
     fun sendRcsp(packet: ByteArray) {
         val c = rcspChar
         if (c == null) { log("Canale RCSP (AE01) non disponibile"); return }
-        queue.addLast(Pair(c, packet))
+        // un pacchetto BLE non può superare MTU-3 byte (massimo 512): i dati più lunghi vanno spezzati
+        val max = (mtu - 3).coerceIn(20, 509)
+        var off = 0
+        while (off < packet.size) {
+            val end = minOf(packet.size, off + max)
+            queue.addLast(Pair(c, packet.copyOfRange(off, end)))
+            off = end
+        }
         pump()
     }
 
@@ -303,13 +310,15 @@ object Headset {
         val f = item.second
         val type = if (c.properties and BluetoothGattCharacteristic.PROPERTY_WRITE != 0)
             BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT else BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
-        val rc = g.writeCharacteristic(c, f, type)
+        val rc = try { g.writeCharacteristic(c, f, type) } catch (e: IllegalArgumentException) {
+            log("Pacchetto scartato (${f.size} byte): ${e.message}"); main.post { pump() }; return
+        }
         if (rc == 201) { // stack occupato: riprova tra poco
             queue.addFirst(item)
             main.postDelayed({ pump() }, 120)
             return
         }
-        log(">> ${Proto.hex(f)}" + if (rc != 0) "  (errore $rc)" else "")
+        if (!otaMode || rc != 0) log(">> ${Proto.hex(f)}" + if (rc != 0) "  (errore $rc)" else "")
         if (rc != 0) { main.postDelayed({ pump() }, 50); return }
         writing = true
         val token = ++writeToken
