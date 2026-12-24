@@ -24,9 +24,41 @@ import kotlinx.coroutines.launch
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        CrashLog.install(this)
         Headset.init(this)
         Prefs.init(this)
+        CrashLog.pending(this)?.let { Headset.log("⚠ ULTIMO ARRESTO ANOMALO:\n${it.take(1500)}") }
     }
+}
+
+/** Salva su file l'errore che chiude l'app, per mostrarlo al riavvio */
+object CrashLog {
+    private fun file(c: Context) = java.io.File(c.filesDir, "crash.txt")
+    val last = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+
+    fun install(c: Context) {
+        val prev = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            try {
+                val sw = java.io.StringWriter()
+                e.printStackTrace(java.io.PrintWriter(sw))
+                val ota = Ota.state.value
+                file(c).writeText("${java.util.Date()} thread=${t.name}\nOTA: running=${ota.running} " +
+                    "phase=${ota.phase} progress=${ota.progress}\n$sw")
+            } catch (_: Throwable) {}
+            prev?.uncaughtException(t, e)
+        }
+    }
+
+    fun pending(c: Context): String? {
+        val f = file(c)
+        if (!f.exists()) return null
+        val txt = f.readText()
+        last.value = txt
+        return txt
+    }
+
+    fun clear(c: Context) { file(c).delete(); last.value = null }
 }
 
 /** Impostazioni persistenti */

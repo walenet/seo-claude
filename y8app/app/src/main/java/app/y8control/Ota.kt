@@ -124,7 +124,8 @@ object Ota {
     /** Dati ricevuti su AE02 durante l'aggiornamento */
     fun onDeviceData(data: ByteArray) {
         val m = manager ?: return
-        m.onReceiveDeviceData(Headset.currentDevice(), data)
+        try { m.onReceiveDeviceData(Headset.currentDevice(), data) }
+        catch (e: Throwable) { finish("✖ Errore nei dati: ${e.javaClass.simpleName}: ${e.message}") }
     }
 
     private fun attach(m: Manager) {
@@ -156,13 +157,16 @@ object Ota {
         if (state.value.running) return
         HearingAid.stop(); SoundEngine.stop()
         Headset.otaMode = true
-        val m = Manager(ctx.applicationContext, auth)
-        manager = m
-        attach(m)
-        m.bluetoothOption.setFirmwareFilePath(path)
+        val m = try {
+            Manager(ctx.applicationContext, auth).also { manager = it; attach(it); it.bluetoothOption.setFirmwareFilePath(path) }
+        } catch (e: Throwable) {
+            finish("✖ La libreria JieLi non si avvia: ${e.javaClass.simpleName}: ${e.message}")
+            return
+        }
         set { it.copy(running = true, progress = 0f, phase = "avvio…", result = null) }
         log("avvio aggiornamento (autenticazione ${if (auth) "sì" else "no"}, MTU ${Headset.mtu})")
         main.postDelayed({
+          try {
             m.startOTA(object : IUpgradeCallback {
                 override fun onStartOTA() = main.post { set { it.copy(phase = "preparazione") }; log("iniziato") }.let {}
 
@@ -183,6 +187,9 @@ object Ota {
                         if (auth) "  (se è un errore di autenticazione, riprova senza)" else "")
                 }.let {}
             })
+          } catch (e: Throwable) {
+            finish("✖ Errore all'avvio: ${e.javaClass.simpleName}: ${e.message}")
+          }
         }, 500)
     }
 

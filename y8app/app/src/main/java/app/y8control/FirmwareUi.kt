@@ -77,6 +77,14 @@ fun FirmwareSection() {
                 fontSize = 12.sp, color = Color(0xFFFFB74D))
         }
         o.result?.let { Text(it, fontWeight = FontWeight.SemiBold) }
+        val crash by CrashLog.last.collectAsState()
+        crash?.let { c ->
+            Text("⚠ L'app si è chiusa per un errore. Mandami uno screenshot di questo testo:", color = Color(0xFFFFB74D), fontSize = 13.sp)
+            androidx.compose.foundation.text.selection.SelectionContainer {
+                Text(c.take(2500), fontSize = 10.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+            }
+            OutlinedButton(onClick = { CrashLog.clear(ctx) }) { Text("Ho mandato lo screenshot, cancella") }
+        }
     }
 
     if (confirm) {
