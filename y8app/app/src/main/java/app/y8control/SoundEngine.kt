@@ -27,6 +27,7 @@ object SoundEngine {
         OCEAN("Onde del mare"),
         RAIN("Pioggia"),
         NOTCHED("Rumore a tacca (terapia)"),
+        VOICE_MASK("Maschera voci"),
     }
 
     /** Parametri di una voce. modDepth = variazione di frequenza (0..0.5 = ±50%), hops = a salti (tipo modem) */
@@ -102,6 +103,7 @@ object SoundEngine {
         val bp1 = Bq(); val bp2 = Bq()
         val n1 = Bq(); val n2 = Bq(); val n3 = Bq(); val n4 = Bq()
         val lp = Bq(); val lpRain = Bq()
+        val vm1 = Bq(); val vm2 = Bq()
         var cfg: Voice? = null
         var cfgFreq = 0.0
         var gain = 0.0
@@ -115,6 +117,8 @@ object SoundEngine {
             val spread = 2.0.pow(w / 3)
             n1.notch(fs, f / spread, 3.0); n2.notch(fs, f, 2.0); n3.notch(fs, f * spread, 3.0); n4.notch(fs, f, 4.0)
             lp.lowPass(fs, 900.0); lpRain.lowPass(fs, 7000.0)
+            // banda delle voci ~250 Hz – 4 kHz (circa 4 ottave centrate su 1 kHz)
+            vm1.bandPass(fs, 1000.0, 0.35); vm2.bandPass(fs, 1000.0, 0.5)
             cfgFreq = f
         }
 
@@ -163,6 +167,7 @@ object SoundEngine {
                     }
                     Kind.RAIN -> lpRain.p(white) * 0.35 * (if (rnd.nextDouble() < 0.0008) 3.0 else 1.0)
                     Kind.NOTCHED -> n4.p(n3.p(n2.p(n1.p(pink))))
+                    Kind.VOICE_MASK -> vm2.p(vm1.p(pink)) * 3.0 + pink * 0.25
                 }
                 if (v.pulse) {
                     val ms = (t * 1000 / fs.toLong()) % 800

@@ -35,14 +35,9 @@ object Headset {
     val log: StateFlow<List<String>> = _log.asStateFlow()
 
     private var gatt: BluetoothGatt? = null
-    /** MTU negoziato (serve all'aggiornamento firmware) */
+    /** MTU negoziato (limite di dimensione dei pacchetti BLE) */
     var mtu = 23
         private set
-    /** true durante l'aggiornamento firmware: il canale AE00 è riservato alla libreria JieLi */
-    @Volatile var otaMode = false
-
-    fun currentGatt(): BluetoothGatt? = gatt
-    fun currentDevice(): BluetoothDevice? = gatt?.device
     private var writeChar: BluetoothGattCharacteristic? = null
     private val queue = ArrayDeque<Pair<BluetoothGattCharacteristic, ByteArray>>()
     private var rcspChar: BluetoothGattCharacteristic? = null
@@ -223,7 +218,6 @@ object Headset {
         override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic, value: ByteArray) {
             val copy = value.copyOf()
             main.post {
-                if (otaMode && c.uuid == Rcsp.NOTIFY) { Ota.onDeviceData(copy); return@post }
                 if ((copy.firstOrNull()?.toInt() ?: 0) and 0xFF == 0xFE) { Rcsp.onPacket(copy); return@post }
                 if (c.uuid == Rcsp.NOTIFY) { Rcsp.onRaw(copy); return@post }
                 if (c.uuid != Proto.NOTIFY) log("(da ${short(c.uuid)})")
@@ -272,7 +266,6 @@ object Headset {
     private fun onReady() {
         _state.update { it.copy(conn = Conn.CONNECTED) }
         log("Pronte ✔")
-        if (otaMode || Ota.waitingReconnect) { Ota.onReconnected(); return }
         refreshAll()
         main.postDelayed({ Rcsp.startAuth() }, 1200)
     }
@@ -318,7 +311,7 @@ object Headset {
             main.postDelayed({ pump() }, 120)
             return
         }
-        if (!otaMode || rc != 0) log(">> ${Proto.hex(f)}" + if (rc != 0) "  (errore $rc)" else "")
+        log(">> ${Proto.hex(f)}" + if (rc != 0) "  (errore $rc)" else "")
         if (rc != 0) { main.postDelayed({ pump() }, 50); return }
         writing = true
         val token = ++writeToken
@@ -377,7 +370,6 @@ object Headset {
     }
 
     fun poll() {
-        if (otaMode) return
         val now = System.currentTimeMillis()
         if (state.value.conn == Conn.CONNECTED && now - lastPoll > 60_000) {
             lastPoll = now

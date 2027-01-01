@@ -42,9 +42,7 @@ object CrashLog {
             try {
                 val sw = java.io.StringWriter()
                 e.printStackTrace(java.io.PrintWriter(sw))
-                val ota = Ota.state.value
-                file(c).writeText("${java.util.Date()} thread=${t.name}\nOTA: running=${ota.running} " +
-                    "phase=${ota.phase} progress=${ota.progress}\n$sw")
+                file(c).writeText("${java.util.Date()} thread=${t.name}\n$sw")
             } catch (_: Throwable) {}
             prev?.uncaughtException(t, e)
         }
@@ -150,7 +148,7 @@ class HeadsetService : Service() {
 
     private fun goForeground() {
         var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
-        if (HearingAid.running.value) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        if (HearingAid.running.value || SuperQuiet.metering) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
         try {
             startForeground(1, buildNotif(Headset.state.value, HearingAid.running.value), type)
         } catch (e: Exception) {
@@ -198,7 +196,6 @@ class HeadsetService : Service() {
         while (scope.isActive) {
             delay(15_000)
             Headset.poll()
-            if (Headset.otaMode) continue
             val s = Headset.state.value
             val connected = s.conn == Conn.CONNECTED
             if (connected && !wasConnected) lastActive = System.currentTimeMillis()
